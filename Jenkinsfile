@@ -80,12 +80,13 @@ pipeline {
                     passwordVariable: 'AWS_SECRET_ACCESS_KEY'
                 )]) {
                     sh '''
+                        set -e
                         aws sts get-caller-identity
 
                         aws ecr get-login-password \
                           --region ${AWS_REGION} > /dev/null
 
-                        echo "AWS credentials and ECR authentication verified."
+                        echo "AWS credentials verified."
                     '''
                 }
             }
@@ -93,7 +94,35 @@ pipeline {
 
         stage('Push Image to ECR') {
             steps {
-                echo 'Temporarily disabled during CI validation.'
+                withCredentials([usernamePassword(
+                    credentialsId: 'clinicflow-aws-credentials',
+                    usernameVariable: 'AWS_ACCESS_KEY_ID',
+                    passwordVariable: 'AWS_SECRET_ACCESS_KEY'
+                )]) {
+                    sh '''
+                        set -e
+
+                        echo "Logging in to ECR..."
+
+                        aws ecr get-login-password \
+                          --region ${AWS_REGION} \
+                          | docker login \
+                              --username AWS \
+                              --password-stdin ${ECR_REGISTRY}
+
+                        echo "Tagging image..."
+
+                        docker tag \
+                          ${ECR_REPO}:${BUILD_NUMBER} \
+                          ${IMAGE_URI}:${BUILD_NUMBER}
+
+                        echo "Pushing image..."
+
+                        docker push ${IMAGE_URI}:${BUILD_NUMBER}
+
+                        echo "ECR image push completed."
+                    '''
+                }
             }
         }
 
@@ -102,14 +131,14 @@ pipeline {
                 expression { false }
             }
             steps {
-                echo 'Temporarily disabled during CI validation.'
+                echo 'Deployment will be enabled after rollback-safe deployment configuration.'
             }
         }
     }
 
     post {
         success {
-            echo 'ClinicFlow AI CI validation completed successfully!'
+            echo 'ClinicFlow AI CI and ECR push completed successfully!'
         }
 
         failure {
