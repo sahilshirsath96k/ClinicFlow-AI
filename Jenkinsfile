@@ -92,9 +92,6 @@ pipeline {
         }
 
         stage('Push Image to ECR') {
-            when {
-                expression { false }
-            }
             steps {
                 echo 'Temporarily disabled during CI validation.'
             }
