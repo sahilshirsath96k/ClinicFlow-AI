@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+coverage/
+
+# Environment variables and secrets
+.env*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials/
+
+# Logs
+*.log
+npm-debug.log*
+bun-debug.log*
+
+# Local files
+.DS_Store
+*.sqlite
+*.sqlite3
+
+# Editor and OS files
+.vscode/
+.idea/

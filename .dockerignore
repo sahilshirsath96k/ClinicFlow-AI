@@ -1,0 +1,50 @@
+
+node_modules
+dist
+.git
+.gitignore
+
+.env
+.env.*
+!.env.example
+
+*.log
+coverage
+.nyc_output
+.DS_Store
+
+.vscode
+.idea
+```
+
+This prevents local dependencies, generated builds, Git history and environment secrets from being copied into the Docker build context.
+
+## Step 3: Verify the files
+
+Run:
+
+```bash
+ls -la Dockerfile .dockerignore
+```
+
+Then check that the lockfile exists:
+
+```bash
+ls -lh bun.lock
+```
+
+**Important:** The Dockerfile deliberately does not copy your `.env` file into the image. We'll supply database credentials, Gemini API key and authentication secrets securely at runtime.
+
+## Step 4: Build the Docker image
+
+After verifying the files, run:
+
+```bash
+docker build -t clinicflow-ai:1.0 .
+```
+
+This will build the frontend and backend inside Docker.
+
+Don't push anything to ECR yet. First, we'll verify the image, run the container, check its health and test its API.
+
+**Send me the output of the Docker build.**

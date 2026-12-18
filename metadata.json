@@ -1,0 +1,6 @@
+{
+  "name": "ClinicFlow AI – Intelligent Clinic Assistant",
+  "description": "Smarter Appointments. Better Patient Preparation. Connected Healthcare. Full-stack single-clinic management platform with Gemini-powered receptionist tools, symptom intake, and doctor review workflows.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
