@@ -70,6 +70,24 @@ pipeline {
                 '''
             }
         }
+        
+        stage('Verify AWS Credentials') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'clinicflow-aws-credentials',
+                    usernameVariable: 'AWS_ACCESS_KEY_ID',
+                    passwordVariable: 'AWS_SECRET_ACCESS_KEY'
+                )]) {
+                    sh '''
+                        aws sts get-caller-identity
+                        aws ecr describe-repositories \
+                          --repository-names clinicflow-ai \
+                          --region ap-south-1
+                    '''
+                }
+            }
+        }
+
 
         stage('Push Image to ECR') {
             steps {
