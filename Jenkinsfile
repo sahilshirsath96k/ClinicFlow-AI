@@ -73,10 +73,11 @@ pipeline {
 
         stage('Push Image to ECR') {
             steps {
-                withCredentials([[
-                    $class: 'AmazonWebServicesCredentialsBinding',
-                    credentialsId: 'clinicflow-aws-credentials'
-                ]]) {
+                withCredentials([usernamePassword(
+                    credentialsId: 'clinicflow-aws-credentials',
+                    usernameVariable: 'AWS_ACCESS_KEY_ID',
+                    passwordVariable: 'AWS_SECRET_ACCESS_KEY'
+                )]) {
                     sh '''
                         aws ecr get-login-password \
                           --region ${AWS_REGION} \
@@ -96,10 +97,11 @@ pipeline {
 
         stage('Deploy through SSM') {
             steps {
-                withCredentials([[
-                    $class: 'AmazonWebServicesCredentialsBinding',
-                    credentialsId: 'clinicflow-aws-credentials'
-                ]]) {
+                withCredentials([usernamePassword(
+                    credentialsId: 'clinicflow-aws-credentials',
+                    usernameVariable: 'AWS_ACCESS_KEY_ID',
+                    passwordVariable: 'AWS_SECRET_ACCESS_KEY'
+                )]) {
                     sh '''
                         set -e
 
