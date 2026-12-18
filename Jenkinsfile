@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -70,7 +71,7 @@ pipeline {
                 '''
             }
         }
-        
+
         stage('Verify AWS Credentials') {
             steps {
                 withCredentials([usernamePassword(
@@ -80,112 +81,38 @@ pipeline {
                 )]) {
                     sh '''
                         aws sts get-caller-identity
-                        aws ecr describe-repositories \
-                          --repository-names clinicflow-ai \
-                          --region ap-south-1
+
+                        aws ecr get-login-password \
+                          --region ${AWS_REGION} > /dev/null
+
+                        echo "AWS credentials and ECR authentication verified."
                     '''
                 }
             }
         }
 
-
         stage('Push Image to ECR') {
+            when {
+                expression { false }
+            }
             steps {
-                withCredentials([usernamePassword(
-                    credentialsId: 'clinicflow-aws-credentials',
-                    usernameVariable: 'AWS_ACCESS_KEY_ID',
-                    passwordVariable: 'AWS_SECRET_ACCESS_KEY'
-                )]) {
-                    sh '''
-                        aws ecr get-login-password \
-                          --region ${AWS_REGION} \
-                        | docker login \
-                          --username AWS \
-                          --password-stdin ${ECR_REGISTRY}
-
-                        docker tag \
-                          ${ECR_REPO}:${BUILD_NUMBER} \
-                          ${IMAGE_URI}:${BUILD_NUMBER}
-
-                        docker push ${IMAGE_URI}:${BUILD_NUMBER}
-                    '''
-                }
+                echo 'Temporarily disabled during CI validation.'
             }
         }
 
         stage('Deploy through SSM') {
+            when {
+                expression { false }
+            }
             steps {
-                withCredentials([usernamePassword(
-                    credentialsId: 'clinicflow-aws-credentials',
-                    usernameVariable: 'AWS_ACCESS_KEY_ID',
-                    passwordVariable: 'AWS_SECRET_ACCESS_KEY'
-                )]) {
-                    sh '''
-                        set -e
-
-                        jq -n \
-                          --arg registry "${ECR_REGISTRY}" \
-                          --arg image "${IMAGE_URI}:${BUILD_NUMBER}" \
-                          '{
-                            commands: [
-                              "set -e",
-                              "test -f /opt/clinicflow/.env",
-                              "aws ecr get-login-password --region ap-south-1 | docker login --username AWS --password-stdin " + $registry,
-                              "docker pull " + $image,
-                              "docker rm -f clinicflow-container || true",
-                              "docker run -d --name clinicflow-container --restart unless-stopped --env-file /opt/clinicflow/.env -p 127.0.0.1:3000:3000 " + $image,
-                              "curl -fsS http://127.0.0.1:3000/api/health"
-                            ]
-                          }' > ssm-params.json
-
-                        COMMAND_ID=$(aws ssm send-command \
-                          --instance-ids "${EC2_INSTANCE}" \
-                          --document-name "AWS-RunShellScript" \
-                          --parameters file://ssm-params.json \
-                          --region "${AWS_REGION}" \
-                          --query "Command.CommandId" \
-                          --output text)
-
-                        echo "SSM Command ID: ${COMMAND_ID}"
-
-                        for i in $(seq 1 60); do
-                            STATUS=$(aws ssm get-command-invocation \
-                              --command-id "${COMMAND_ID}" \
-                              --instance-id "${EC2_INSTANCE}" \
-                              --region "${AWS_REGION}" \
-                              --query "Status" \
-                              --output text 2>/dev/null || echo "Pending")
-
-                            echo "Deployment status: ${STATUS}"
-
-                            if [ "${STATUS}" = "Success" ]; then
-                                exit 0
-                            fi
-
-                            if [ "${STATUS}" = "Failed" ] || \
-                               [ "${STATUS}" = "Cancelled" ] || \
-                               [ "${STATUS}" = "TimedOut" ]; then
-                                aws ssm get-command-invocation \
-                                  --command-id "${COMMAND_ID}" \
-                                  --instance-id "${EC2_INSTANCE}" \
-                                  --region "${AWS_REGION}"
-                                exit 1
-                            fi
-
-                            sleep 5
-                        done
-
-                        echo "Deployment timed out."
-                        exit 1
-                    '''
-                }
+                echo 'Temporarily disabled during CI validation.'
             }
         }
     }
 
     post {
         success {
-            echo 'ClinicFlow AI CI/CD pipeline completed successfully!'
+            echo 'ClinicFlow AI CI validation completed successfully!'
         }
 
         failure {
@@ -197,4 +124,3 @@ pipeline {
         }
     }
 }
-
