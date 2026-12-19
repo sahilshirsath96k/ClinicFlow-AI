@@ -85,7 +85,8 @@ const asyncHandler =
 // ---------------- AUTH ----------------
 const sessionCookieOptions = {
   httpOnly: true,
-  secure: process.env.NODE_ENV === 'production',
+  secure: process.env.NODE_ENV === 'production' &&
+          process.env.COOKIE_SECURE !== 'false',
   sameSite: 'lax' as const,
   path: '/',
   maxAge: 24 * 60 * 60 * 1000,
@@ -93,7 +94,8 @@ const sessionCookieOptions = {
 
 const clearSessionCookieOptions = {
   httpOnly: true,
-  secure: process.env.NODE_ENV === 'production',
+  secure: process.env.NODE_ENV === 'production' &&
+          process.env.COOKIE_SECURE !== 'false',
   sameSite: 'lax' as const,
   path: '/',
 };
