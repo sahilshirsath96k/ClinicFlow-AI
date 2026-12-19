@@ -1,15 +1,14 @@
-
 pipeline {
     agent any
 
     environment {
-        AWS_REGION    = 'ap-south-1'
-        AWS_ACCOUNT   = '469465348676'
-        ECR_REPO      = 'clinicflow-ai'
-        EC2_INSTANCE  = 'i-067664014eb97abf9'
+        AWS_REGION       = 'ap-south-1'
+        AWS_ACCOUNT      = '469465348676'
+        ECR_REPO         = 'clinicflow-ai'
+        EC2_INSTANCE     = 'i-067664014eb97abf9'
 
-        ECR_REGISTRY  = "${AWS_ACCOUNT}.dkr.ecr.${AWS_REGION}.amazonaws.com"
-        IMAGE_URI     = "${AWS_ACCOUNT}.dkr.ecr.${AWS_REGION}.amazonaws.com/clinicflow-ai"
+        ECR_REGISTRY     = "${AWS_ACCOUNT}.dkr.ecr.${AWS_REGION}.amazonaws.com"
+        IMAGE_URI        = "${AWS_ACCOUNT}.dkr.ecr.${AWS_REGION}.amazonaws.com/clinicflow-ai"
 
         AWS_DEFAULT_REGION = 'ap-south-1'
     }
@@ -30,6 +29,7 @@ pipeline {
         stage('Verify Tools') {
             steps {
                 sh '''
+                    set -e
                     bun --version
                     docker --version
                     aws --version
@@ -65,6 +65,8 @@ pipeline {
         stage('Build Docker Image') {
             steps {
                 sh '''
+                    set -e
+
                     docker build \
                       -t ${ECR_REPO}:${BUILD_NUMBER} \
                       .
@@ -72,7 +74,7 @@ pipeline {
             }
         }
 
-        stage('Verify AWS Credentials') {
+        stage('Verify AWS Credentials and SSM') {
             steps {
                 withCredentials([usernamePassword(
                     credentialsId: 'clinicflow-aws-credentials',
@@ -81,12 +83,35 @@ pipeline {
                 )]) {
                     sh '''
                         set -e
+                        set +x
+
+                        echo "=== AWS IDENTITY ==="
+
                         aws sts get-caller-identity
+
+                        echo "=== ECR ACCESS ==="
 
                         aws ecr get-login-password \
                           --region ${AWS_REGION} > /dev/null
 
-                        echo "AWS credentials verified."
+                        echo "ECR access verified."
+
+                        echo "=== SSM INSTANCE STATUS ==="
+
+                        INSTANCE_STATUS=$(aws ssm describe-instance-information \
+                          --region ${AWS_REGION} \
+                          --filters "Key=InstanceIds,Values=${EC2_INSTANCE}" \
+                          --query 'InstanceInformationList[0].PingStatus' \
+                          --output text)
+
+                        echo "EC2 SSM Status: ${INSTANCE_STATUS}"
+
+                        if [ "${INSTANCE_STATUS}" != "Online" ]; then
+                            echo "EC2 instance is not Online in SSM."
+                            exit 1
+                        fi
+
+                        echo "SSM connectivity verified."
                     '''
                 }
             }
@@ -101,8 +126,9 @@ pipeline {
                 )]) {
                     sh '''
                         set -e
+                        set +x
 
-                        echo "Logging in to ECR..."
+                        echo "=== LOGIN TO ECR ==="
 
                         aws ecr get-login-password \
                           --region ${AWS_REGION} \
@@ -110,43 +136,53 @@ pipeline {
                               --username AWS \
                               --password-stdin ${ECR_REGISTRY}
 
-                        echo "Tagging image..."
+                        echo "=== TAG IMAGE ==="
 
                         docker tag \
                           ${ECR_REPO}:${BUILD_NUMBER} \
                           ${IMAGE_URI}:${BUILD_NUMBER}
 
-                        echo "Pushing image..."
+                        echo "=== PUSH IMAGE ==="
 
                         docker push ${IMAGE_URI}:${BUILD_NUMBER}
 
-                        echo "ECR image push completed."
+                        echo "Image successfully pushed."
+
+                        docker logout ${ECR_REGISTRY}
                     '''
                 }
             }
         }
 
-        stage('Deploy through SSM') {
-            when {
-                expression { false }
-            }
-            steps {
-                echo 'Deployment will be enabled after rollback-safe deployment configuration.'
-            }
-        }
     }
 
     post {
+
         success {
-            echo 'ClinicFlow AI CI and ECR push completed successfully!'
+            echo '''
+            ClinicFlow AI CI pipeline completed successfully.
+
+            Application tests passed.
+            Docker image built.
+            AWS credentials verified.
+            EC2 SSM status verified.
+            Image pushed to ECR.
+
+            Production deployment is not enabled yet.
+            '''
         }
 
         failure {
-            echo 'ClinicFlow AI pipeline failed. Check the stage logs.'
+            echo '''
+            ClinicFlow AI pipeline failed.
+            Check the failed stage in Jenkins console output.
+            Production deployment was not performed.
+            '''
         }
 
         always {
             echo "Build number: ${BUILD_NUMBER}"
+            echo "Image tag: ${BUILD_NUMBER}"
         }
     }
 }
