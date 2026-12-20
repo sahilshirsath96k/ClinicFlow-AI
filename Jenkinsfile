@@ -464,15 +464,15 @@ DEPLOY_SCRIPT
                           | jq -r 'unique[] | select(test("^[0-9]+$"))' \
                           | sort -rn)
 
-                        KEEP=$(printf '%s\\n' "$TAGS" | head -n 3)
+                        KEEP=$(printf '%s\n' "$TAGS" | head -n 3)
 
                         echo "Retained ECR versions:"
                         echo "$KEEP"
 
-                        while IFS= read -r TAG; do
+                        printf '%s\n' "$TAGS" | while IFS= read -r TAG; do
                             [ -n "$TAG" ] || continue
 
-                            if ! printf '%s\\n' "$KEEP" | grep -qx "$TAG"; then
+                            if ! printf '%s\n' "$KEEP" | grep -qx "$TAG"; then
                                 echo "Deleting old ECR tag: $TAG"
 
                                 aws ecr batch-delete-image \
@@ -480,7 +480,7 @@ DEPLOY_SCRIPT
                                   --repository-name ${ECR_REPO} \
                                   --image-ids imageTag="$TAG"
                             fi
-                        done <<< "$TAGS"
+                        done
                     '''
                 }
             }
