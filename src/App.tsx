@@ -141,73 +141,79 @@ function ClinicRouter() {
     if (user.role !== 'patient') return renderRoleMismatch('patient');
 
     const doctorMatch = path.match(/^\/patient\/doctors\/([^/]+)$/);
-    if (doctorMatch) {
-      return (
-        <PortalLayout currentPath={path} navigate={navigate} pageTitle="Doctor Profile & Slots">
-          <PatientDoctorProfilePage doctorId={doctorMatch[1]} navigate={navigate} />
-        </PortalLayout>
-      );
-    }
 
-    switch (path) {
-      case '/patient/dashboard':
-        return (
-          <PortalLayout currentPath={path} navigate={navigate} pageTitle="Patient Dashboard">
-            <PatientDashboardPage navigate={navigate} />
-          </PortalLayout>
-        );
-      case '/patient/assistant':
-        return (
-          <PortalLayout currentPath={path} navigate={navigate} pageTitle="ClinicFlow AI Assistant">
-            <PatientAssistantPage navigate={navigate} />
-          </PortalLayout>
-        );
-      case '/patient/doctors':
-        return (
-          <PortalLayout currentPath={path} navigate={navigate} pageTitle="Find Doctors">
-            <PatientDoctorsPage navigate={navigate} />
-          </PortalLayout>
-        );
-      case '/patient/book':
-        return (
-          <PortalLayout currentPath={path} navigate={navigate} pageTitle="Book Appointment">
-            <PatientBookingPage navigate={navigate} />
-          </PortalLayout>
-        );
-      case '/patient/appointments':
-        return (
-          <PortalLayout currentPath={path} navigate={navigate} pageTitle="My Appointments">
-            <PatientAppointmentsPage navigate={navigate} />
-          </PortalLayout>
-        );
-      case '/patient/symptoms':
-        return (
-          <PortalLayout currentPath={path} navigate={navigate} pageTitle="Symptom Intake">
+    let pageTitle = 'Patient Dashboard';
+    let patientPage = <PatientDashboardPage navigate={navigate} />;
+
+    if (doctorMatch) {
+      pageTitle = 'Doctor Profile & Slots';
+      patientPage = (
+        <PatientDoctorProfilePage doctorId={doctorMatch[1]} navigate={navigate} />
+      );
+    } else {
+      switch (path) {
+        case '/patient/dashboard':
+          pageTitle = 'Patient Dashboard';
+          patientPage = <PatientDashboardPage navigate={navigate} />;
+          break;
+
+        case '/patient/assistant':
+          pageTitle = 'ClinicFlow AI Assistant';
+          patientPage = <></>;
+          break;
+
+        case '/patient/doctors':
+          pageTitle = 'Find Doctors';
+          patientPage = <PatientDoctorsPage navigate={navigate} />;
+          break;
+
+        case '/patient/book':
+          pageTitle = 'Book Appointment';
+          patientPage = <PatientBookingPage navigate={navigate} />;
+          break;
+
+        case '/patient/appointments':
+          pageTitle = 'My Appointments';
+          patientPage = <PatientAppointmentsPage navigate={navigate} />;
+          break;
+
+        case '/patient/symptoms':
+          pageTitle = 'Symptom Intake';
+          patientPage = (
             <PatientSymptomIntakePage
               preselectedAppointmentId={query.get('appointmentId') || undefined}
               navigate={navigate}
             />
-          </PortalLayout>
-        );
-      case '/patient/submissions':
-        return (
-          <PortalLayout currentPath={path} navigate={navigate} pageTitle="My Medical Submissions">
-            <PatientSubmissionsPage navigate={navigate} />
-          </PortalLayout>
-        );
-      case '/patient/profile':
-        return (
-          <PortalLayout currentPath={path} navigate={navigate} pageTitle="Patient Profile">
-            <PatientProfilePage />
-          </PortalLayout>
-        );
-      default:
-        return (
-          <PortalLayout currentPath="/patient/dashboard" navigate={navigate} pageTitle="Patient Dashboard">
-            <PatientDashboardPage navigate={navigate} />
-          </PortalLayout>
-        );
+          );
+          break;
+
+        case '/patient/submissions':
+          pageTitle = 'My Medical Submissions';
+          patientPage = <PatientSubmissionsPage navigate={navigate} />;
+          break;
+
+        case '/patient/profile':
+          pageTitle = 'Patient Profile';
+          patientPage = <PatientProfilePage />;
+          break;
+
+        default:
+          pageTitle = 'Patient Dashboard';
+          patientPage = <PatientDashboardPage navigate={navigate} />;
+      }
     }
+
+    return (
+      <PortalLayout currentPath={path} navigate={navigate} pageTitle={pageTitle}>
+        <div className={path === '/patient/assistant' ? 'hidden' : 'block'}>
+          {patientPage}
+        </div>
+
+        <div className={path === '/patient/assistant' ? 'block' : 'hidden'}>
+          <PatientAssistantPage navigate={navigate} />
+        </div>
+      </PortalLayout>
+    );
   }
 
   // Doctor Portal Routes
