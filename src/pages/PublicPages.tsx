@@ -282,8 +282,7 @@ export function LandingPage({ navigate }: PageProps) {
               Ready to schedule your clinic visit?
             </h3>
             <p className="mt-1 text-sm text-slate-600">
-              Create a patient account or test the full clinical workflow using synthetic demo
-              accounts.
+              Create a patient account to book appointments and connect with your doctor.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">

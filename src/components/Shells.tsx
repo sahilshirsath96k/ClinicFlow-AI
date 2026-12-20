@@ -343,11 +343,6 @@ export function PortalLayout({ currentPath, navigate, pageTitle, children }: Por
             </div>
 
             <div className="flex items-center gap-4 shrink-0 text-xs text-slate-600">
-              {health?.mode === 'demo' && (
-                <span className="hidden sm:inline text-slate-500">
-                  Synthetic Demo Mode · Asia/Kolkata
-                </span>
-              )}
               {health?.mode === 'postgres' && (
                 <span className="hidden sm:inline text-emerald-700 font-medium">
                   PostgreSQL Connected · Asia/Kolkata
