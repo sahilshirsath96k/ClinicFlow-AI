@@ -381,8 +381,7 @@ export function PatientAssistantPage({ navigate }: PageProps) {
                       : 'border border-slate-200 bg-slate-50 text-slate-900'
                 }`}
               >
-                {m.text}
-		{m.sender === 'assistant' ? (
+                {m.sender === 'assistant' ? (
                   <ReactMarkdown
                     remarkPlugins={[remarkGfm]}
                       components={{
