@@ -1,0 +1,13 @@
+flowchart TD
+    Start([Patient]) --> Auth[Register / sign in]
+    Auth --> Portal[Patient portal]
+    Portal --> Choice{Choose action}
+    Choice --> Find[Find doctors]
+    Find --> Slots[Review available slots]
+    Slots --> Book[Request appointment]
+    Book --> DB[(PostgreSQL)]
+    Choice --> Intake[AI assistant / symptom intake]
+    Intake --> Questions[Answer guided questions]
+    Questions --> Summary[AI-assisted structured summary]
+    Summary --> Persist[(PostgreSQL)]
+    Persist --> Review[Clinician review]

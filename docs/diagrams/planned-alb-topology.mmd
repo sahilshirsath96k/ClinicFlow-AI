@@ -1,0 +1,15 @@
+flowchart TB
+    Users[Users] --> ALB[Application Load Balancer]
+    subgraph VPC["VPC"]
+      subgraph AZA["Availability Zone A"]
+        AppA[EC2 application target A]
+      end
+      subgraph AZB["Availability Zone B"]
+        AppB[EC2 application target B]
+      end
+      DB[(Amazon RDS PostgreSQL)]
+    end
+    ALB --> AppA
+    ALB --> AppB
+    AppA --> DB
+    AppB --> DB

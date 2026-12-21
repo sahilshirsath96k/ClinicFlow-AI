@@ -1,0 +1,11 @@
+erDiagram
+    USERS ||--o| PATIENTS : has
+    USERS ||--o| DOCTORS : has
+    DOCTORS ||--o{ DOCTOR_SLOTS : publishes
+    PATIENTS ||--o{ APPOINTMENTS : books
+    DOCTORS ||--o{ APPOINTMENTS : receives
+    PATIENTS ||--o{ SYMPTOMS : reports
+    PATIENTS ||--o{ PATIENT_SUMMARIES : has
+    PATIENTS ||--o{ CONSULTATION_NOTES : has
+    DOCTORS ||--o{ CONSULTATION_NOTES : writes
+    USERS ||--o{ AUDIT_LOGS : generates

@@ -1,0 +1,17 @@
+flowchart TB
+    Internet((Internet)) --> Domain[DuckDNS domain]
+    subgraph AWS["AWS ap-south-1"]
+      subgraph EC2["EC2 application server"]
+        Nginx[Nginx - HTTPS / reverse proxy]
+        Docker[Docker runtime]
+        App[ClinicFlow application container]
+        Nginx --> Docker --> App
+      end
+      RDS[(Amazon RDS PostgreSQL)]
+      CW[CloudWatch]
+      SNS[Amazon SNS]
+      CW --> SNS
+    end
+    Domain --> Nginx
+    App --> RDS
+    App --> Gemini[Google Gemini API]

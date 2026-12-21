@@ -1,0 +1,12 @@
+flowchart TB
+    User[Patient / Doctor / Administrator]
+    Browser[Browser - React UI]
+    DNS[DuckDNS]
+    HTTPS[HTTPS - Let's Encrypt]
+    Nginx[Nginx reverse proxy]
+    App[Dockerized ClinicFlow AI<br/>React + Express]
+    DB[(Amazon RDS PostgreSQL)]
+    Gemini[Google Gemini API]
+    User --> Browser --> DNS --> HTTPS --> Nginx --> App
+    App --> DB
+    App --> Gemini

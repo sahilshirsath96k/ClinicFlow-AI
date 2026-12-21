@@ -1,0 +1,9 @@
+flowchart LR
+    Dev[Developer] --> Git[GitHub]
+    Git --> Jenkins[Jenkins]
+    Jenkins --> Checks[Type check / tests / build]
+    Checks --> Image[Docker image]
+    Image --> ECR[Amazon ECR]
+    ECR --> Deploy[Deploy to EC2]
+    Deploy --> Health[Health verification]
+    Health --> Live[Running ClinicFlow AI]
